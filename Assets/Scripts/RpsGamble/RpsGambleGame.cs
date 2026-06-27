@@ -139,7 +139,6 @@ namespace RpsGamble
                     ui.statusText.color = RpsGambleTheme.Lose;
                     juice.Flash(ui.flashOverlay, RpsGambleTheme.Lose);
                     juice.Shake(1.2f);
-                    yield return juice.ShakePanel(ui.mainPanel, 1.2f);
                     break;
                 default:
                     ui.statusText.text = "Tie — bet returned";
@@ -201,6 +200,12 @@ namespace RpsGamble
             ui.addMoneyButton.interactable = !busy;
             ui.cashOutButton.interactable = !busy && game.Vault > 0 && !dead;
 
+            if (ui.moveRowGroup != null)
+            {
+                ui.moveRowGroup.alpha = busy ? 0.7f : 1f;
+                ui.moveRowGroup.interactable = !busy;
+            }
+
             if (ui.gameOverGroup != null)
             {
                 ui.gameOverGroup.alpha = dead ? 1f : 0f;
@@ -210,6 +215,26 @@ namespace RpsGamble
 
             if (!busy && game.LastRound == null)
                 fight?.Idle();
+
+            ResetButtonScales();
+        }
+
+        void ResetButtonScales()
+        {
+            if (ui == null) return;
+            ResetScale(ui.rockButton);
+            ResetScale(ui.paperButton);
+            ResetScale(ui.scissorsButton);
+            ResetScale(ui.betMinusButton);
+            ResetScale(ui.betPlusButton);
+            ResetScale(ui.betMaxButton);
+            ResetScale(ui.addMoneyButton);
+            ResetScale(ui.cashOutButton);
+        }
+
+        static void ResetScale(Button btn)
+        {
+            if (btn != null) btn.transform.localScale = Vector3.one;
         }
 
         void SetInput(bool on)

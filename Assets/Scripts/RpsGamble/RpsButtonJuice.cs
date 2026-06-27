@@ -43,5 +43,12 @@ namespace RpsGamble
         public void OnPointerDown(PointerEventData e) => transform.localScale = scale * 0.96f;
 
         public void OnPointerUp(PointerEventData e) => transform.localScale = over ? scale * 1.04f : scale;
+
+        void OnDisable()
+        {
+            transform.localScale = scale;
+            over = false;
+            if (image != null) image.color = normal;
+        }
     }
 }

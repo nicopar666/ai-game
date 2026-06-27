@@ -51,7 +51,7 @@ namespace RpsGamble
             flash.raycastTarget = false;
 
             var frame = CreateRect("Frame", canvasGo.transform);
-            Center(frame, 640, 650);
+            Center(frame, 640, 710);
             AddImage(frame).color = RpsGambleTheme.Frame;
 
             var panel = CreateRect("Panel", frame);
@@ -86,7 +86,7 @@ namespace RpsGamble
             BuildMoves(panel, res, view);
             view.cashOutButton = Btn(panel, res, "CASH OUT · 0", RpsGambleTheme.CashOut, Lighten(RpsGambleTheme.CashOut), 48, 17);
             view.cashOutLabel = view.cashOutButton.GetComponentInChildren<TMP_Text>();
-            BuildGameOver(panel, res, view);
+            BuildGameOverOverlay(frame, res, view);
 
             if (game != null)
             {
@@ -117,6 +117,7 @@ namespace RpsGamble
         {
             var row = CreateRect("Stats", p);
             H(row, 68);
+            RowLayout(row, 8);
             StatBox(row, res, "WALLET", out view.walletValue);
             StatBox(row, res, "VAULT", out view.vaultValue);
             view.addMoneyButton = Btn(row, res, "+50", RpsGambleTheme.AddMoney, Lighten(RpsGambleTheme.AddMoney), 68, 16);
@@ -149,6 +150,7 @@ namespace RpsGamble
             Label(p, res, "BET", 10, FontStyles.Bold, 14, RpsGambleTheme.Gold, TextAlignmentOptions.MidlineLeft);
             var row = CreateRect("BetRow", p);
             H(row, 40);
+            RowLayout(row, 6);
             view.betMinusButton = Btn(row, res, "−5", RpsGambleTheme.Bet, Lighten(RpsGambleTheme.Bet), 40, 16);
             view.betText = Label(row, res, "5", 22, FontStyles.Bold, 40);
             LE(view.betText.gameObject, 40, 70, 0);
@@ -207,6 +209,8 @@ namespace RpsGamble
             Label(p, res, "YOUR MOVE", 10, FontStyles.Bold, 14, RpsGambleTheme.Gold, TextAlignmentOptions.MidlineLeft);
             var row = CreateRect("Moves", p);
             H(row, 54);
+            RowLayout(row, 8);
+            view.moveRowGroup = row.gameObject.AddComponent<CanvasGroup>();
             view.rockButton = MoveBtn(row, res, RpsMove.Rock, RpsGambleTheme.Rock);
             view.paperButton = MoveBtn(row, res, RpsMove.Paper, RpsGambleTheme.Paper);
             view.scissorsButton = MoveBtn(row, res, RpsMove.Scissors, RpsGambleTheme.Scissors);
@@ -218,20 +222,24 @@ namespace RpsGamble
             return Btn(p, res, $"{RpsGambleCore.MoveLabel(move)}\n{mul:0.0}x", c, Lighten(c), 54, 14);
         }
 
-        static void BuildGameOver(Transform p, TMP_DefaultControls.Resources res, RpsGambleUIView view)
+        static void BuildGameOverOverlay(RectTransform frame, TMP_DefaultControls.Resources res, RpsGambleUIView view)
         {
-            var box = CreateRect("GameOver", p);
-            H(box, 64);
-            AddImage(box).color = new Color(0.3f, 0.07f, 0.09f, 0.95f);
+            var box = CreateRect("GameOver", frame);
+            Stretch(box);
+            AddImage(box).color = new Color(0.12f, 0.03f, 0.05f, 0.92f);
             view.gameOverGroup = box.gameObject.AddComponent<CanvasGroup>();
-            view.gameOverGroup.alpha = 0;
+            view.gameOverGroup.alpha = 0f;
             view.gameOverGroup.interactable = false;
             view.gameOverGroup.blocksRaycasts = false;
-            var vl = box.gameObject.AddComponent<VerticalLayoutGroup>();
-            vl.padding = new RectOffset(8, 8, 6, 6);
-            vl.spacing = 4;
-            view.gameOverText = Label(box, res, "Out of coins!", 14, FontStyles.Bold, 18);
-            view.restartButton = Btn(box, res, "Restart · 100 coins", RpsGambleTheme.AddMoney, Lighten(RpsGambleTheme.AddMoney), 28, 13);
+
+            var center = CreateRect("GameOverContent", box);
+            Center(center, 360, 120);
+            var vl = center.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.padding = new RectOffset(12, 12, 12, 12);
+            vl.spacing = 10;
+            vl.childAlignment = TextAnchor.MiddleCenter;
+            view.gameOverText = Label(center, res, "Out of coins!", 16, FontStyles.Bold, 24);
+            view.restartButton = Btn(center, res, "Restart · 100 coins", RpsGambleTheme.AddMoney, Lighten(RpsGambleTheme.AddMoney), 36, 14);
         }
 
         static Button Btn(Transform p, TMP_DefaultControls.Resources res, string text, Color normal, Color hover, float h, float font)
@@ -246,7 +254,22 @@ namespace RpsGamble
             RpsGambleTheme.StyleText(t, font, FontStyles.Bold);
             var j = go.AddComponent<RpsButtonJuice>();
             j.Setup(normal, hover);
+            StyleButtonColors(go.GetComponent<Button>());
             return go.GetComponent<Button>();
+        }
+
+        static void StyleButtonColors(Button btn)
+        {
+            if (btn == null) return;
+            var c = btn.colors;
+            c.normalColor = Color.white;
+            c.highlightedColor = new Color(1f, 1f, 1f, 1f);
+            c.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            c.selectedColor = Color.white;
+            c.disabledColor = new Color(0.72f, 0.72f, 0.72f, 1f);
+            c.colorMultiplier = 1f;
+            c.fadeDuration = 0.08f;
+            btn.colors = c;
         }
 
         static TMP_Text Label(Transform p, TMP_DefaultControls.Resources res, string text, float size, FontStyles style, float h, Color? col = null, TextAlignmentOptions align = TextAlignmentOptions.Center)
@@ -266,6 +289,17 @@ namespace RpsGamble
             var r = CreateRect("Line", p);
             H(r, h);
             AddImage(r).color = RpsGambleTheme.Frame;
+        }
+
+        static void RowLayout(RectTransform row, float spacing)
+        {
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
         }
 
         static Image AddImage(RectTransform rect) => rect.gameObject.AddComponent<Image>();

@@ -31,6 +31,7 @@ namespace RpsGamble
         public Button rockButton;
         public Button paperButton;
         public Button scissorsButton;
+        public CanvasGroup moveRowGroup;
 
         public Button cashOutButton;
         public TMP_Text cashOutLabel;
